@@ -29,8 +29,15 @@ MODES = [
 ]
 
 
+def open_camera(index, api):
+    if api != cv2.CAP_MSMF:
+        return cv2.VideoCapture(index, api)
+    # OpenCV's GPU colour conversion would limit the rate, not the camera.
+    return cv2.VideoCapture(index, api, [cv2.CAP_PROP_HW_ACCELERATION, cv2.VIDEO_ACCELERATION_NONE])
+
+
 def check_mode(index, api, w, h, fps, save):
-    cap = cv2.VideoCapture(index, api)
+    cap = open_camera(index, api)
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, w)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, h)
     cap.set(cv2.CAP_PROP_FPS, fps)
@@ -58,7 +65,7 @@ def check_mode(index, api, w, h, fps, save):
 
 def check_controls(index, api):
     """A longer manual exposure, set from another process, must brighten the picture."""
-    cap = cv2.VideoCapture(index, api)
+    cap = open_camera(index, api)
     try:
         means = []
         for exposure in ("-11", "-5"):

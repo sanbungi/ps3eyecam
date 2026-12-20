@@ -30,7 +30,10 @@ pip install opencv-python
 ```python
 import cv2
 
-cap = cv2.VideoCapture(0, cv2.CAP_MSMF)
+# GPU での色変換を切ると、高い fps が安定します
+cap = cv2.VideoCapture(0, cv2.CAP_MSMF, [
+    cv2.CAP_PROP_HW_ACCELERATION, cv2.VIDEO_ACCELERATION_NONE,
+])
 cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
 cap.set(cv2.CAP_PROP_FPS, 60)

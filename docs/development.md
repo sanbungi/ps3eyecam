@@ -60,6 +60,9 @@ OpenCV は `IAMCameraControl` / `IAMVideoProcAmp` を使いますが、Windows �
 ## そのほか
 
 - OpenCV の `CAP_DSHOW` は、`VideoCapture` の引数に渡した fps を使いません。`cap.set()` で設定してください。
+- OpenCV の `CAP_MSMF` は既定で色変換に GPU を使い、60 fps を超えると 65 fps 前後に落ちることがあります。
+  `CAP_PROP_HW_ACCELERATION` を `VIDEO_ACCELERATION_NONE` にして開くと、ほぼ起きません
+  (OpenCV 5.0 で 0.5 秒ごとに測り、公称の 90% を下回ったのは既定で 200 区間中 76、GPU なしで 4)。
 - 別のアプリが使用中だと、OpenCV (MSMF) は `0xC00D3704` で失敗します。
 - Linux ドライバーにある 640x480@83 と 320x240@205/290 は、画面の右端が壊れるので公開していません。
 

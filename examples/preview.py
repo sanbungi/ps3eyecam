@@ -17,7 +17,9 @@ def main():
     args = parser.parse_args()
     width, height = map(int, args.size.split("x"))
 
-    cap = cv2.VideoCapture(args.index, cv2.CAP_MSMF)
+    # Converting colours on the GPU, OpenCV's default, often holds MSMF to about 65 fps.
+    no_gpu = [cv2.CAP_PROP_HW_ACCELERATION, cv2.VIDEO_ACCELERATION_NONE]
+    cap = cv2.VideoCapture(args.index, cv2.CAP_MSMF, no_gpu)
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
     cap.set(cv2.CAP_PROP_FPS, args.fps)
