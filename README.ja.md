@@ -1,14 +1,30 @@
 ![PS3 Eye shows up as a normal webcam: Discord, Windows 11 Camera and OpenCV. Written in Rust, no kernel driver.](assets/banner.png)
 
-# ps3eyecam
+# ps3eyecam: PS3 Eye カメラの Windows 11 用ドライバー
 
 [English](README.md) | 日本語
 
-PlayStation Eye (PS3 Eye) を Windows 11 の標準カメラとして使うためのドライバーです。
+PlayStation Eye (PS3 カメラ) を、Windows 11 の普通のウェブカメラとして使うためのオープンソースドライバーです。
+従来の DirectShow 系ドライバーでは届かなかった Windows 標準の「カメラ」アプリと、最大 187 fps に対応します。Rust 製です。
 
-- Windows の「カメラ」アプリ、Discord、OpenCV など、普通のカメラ用アプリからそのまま使えます
-- 解像度と fps を標準の API で設定できます (最大 640x480@75、320x240@187)
-- カーネルドライバーではないので、テストモードは不要です
+- **普通のウェブカメラとして認識。** Discord、Windows の「カメラ」アプリ、OpenCV などからそのまま使えます
+- **アプリがセンサーのモードを選べる。** 標準の API で 22 モード、最大 640x480@75 と 320x240@187
+- **露出、ゲイン、ホワイトバランスをその場で調整。** アプリが使用中でもコマンドで変えられます
+- **常駐アプリなし。** カーネルドライバーもテストモードも不要です
+
+## ほかのドライバーとの比較
+
+| | **ps3eyecam** | [PS3EyeDirectShow](https://github.com/jkevin/PS3EyeDirectShow) | [PSCam4Windows](https://github.com/BumbleTree/PSCam4Windows) |
+|---|---|---|---|
+| 最新リリース | 2026 年 | 2019 年 (ベータ) | 2026 年 |
+| Windows の「カメラ」アプリ | 対応 | 非対応 (DirectShow のみ) | 対応 |
+| センサーのモードを決めるもの | アプリ | アプリ | トレイの設定 (アプリの要求には拡大縮小で対応) |
+| PS3 Eye のモード | 22、最大 187 fps | 6、最大 60 fps | 13、最大 187 fps |
+| 露出とゲイン | コマンド | なし | 設定画面 |
+| 常駐アプリ | なし | なし | トレイアプリ |
+| 複数台の同時使用 | 非対応 | 非対応 | 対応 (最大 8 台) |
+
+<sub>2026 年 12 月時点の各プロジェクトの文書とソースコードによる (PSCam4Windows は v4.1.0)。</sub>
 
 ## インストール
 
@@ -76,6 +92,24 @@ cv2.destroyAllWindows()
 
 OpenCV の `CAP_PROP_EXPOSURE` などでは変えられません ([理由](docs/development.md#露出を-opencv-から変えられない理由))。
 
+## よくある質問
+
+### PS3 カメラを Windows 11 で使うには?
+
+[インストール](#インストール)の手順どおり、WinUSB を一度入れてコマンドを 1 つ実行し、アプリで `PS3 Eye Camera` を選びます。
+
+### 「USB Camera-B4.09.24.1」と表示されるのは PS3 Eye?
+
+はい。Windows には映像用の標準ドライバーがないため、ドライバーを入れるまではこの名前で表示されます。
+
+### PS3EyeDirectShow から乗り換えられる?
+
+はい。両方を入れたままでも使えます。`.\ps3eyecam.exe status` で USB device が `ok` なら、Zadig の手順は不要です。
+
+### Windows 10 で使える?
+
+使えません。Windows 11 で追加された仮想カメラ API を使っています。
+
 ## 制限
 
 - 使えるカメラは 1 台、同時に映像を使えるアプリは 1 つです。
@@ -97,3 +131,5 @@ cargo build --release
 
 [GPL-2.0-or-later](LICENSE)。レジスター設定値は Linux カーネルの gspca `ov534` ドライバーと
 [inspirit/PS3EYEDriver](https://github.com/inspirit/PS3EYEDriver) に由来します。
+
+Sony とは無関係の非公式プロジェクトです。PlayStation は Sony Interactive Entertainment の商標です。

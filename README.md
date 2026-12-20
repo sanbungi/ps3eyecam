@@ -1,14 +1,30 @@
 ![PS3 Eye shows up as a normal webcam: Discord, Windows 11 Camera and OpenCV. Written in Rust, no kernel driver.](assets/banner.png)
 
-# ps3eyecam
+# ps3eyecam: PS3 Eye camera driver for Windows 11
 
 English | [日本語](README.ja.md)
 
-Use the PlayStation Eye (PS3 Eye) as a regular Windows 11 camera. Written in Rust.
+A modern, open-source driver that turns the PlayStation Eye (the PS3 camera) into a normal Windows 11 webcam.
+It goes where the older DirectShow drivers stop: the Windows Camera app and frame rates up to 187 fps. Written in Rust.
 
-- Works in the Windows Camera app, Discord, OpenCV and other ordinary camera apps
-- Choose resolution and frame rate through the standard APIs (up to 640x480@75 and 320x240@187)
-- No kernel driver, so no test mode
+- **Works like any webcam** in Discord, the Windows Camera app, OpenCV and other camera apps
+- **Your app picks the sensor mode.** 22 native modes, up to 640x480@75 and 320x240@187, through the standard APIs
+- **Live exposure, gain and white balance** from the command line, even while an app is streaming
+- **Nothing running in the background.** No tray app, no kernel driver, no test mode
+
+## How it compares
+
+| | **ps3eyecam** | [PS3EyeDirectShow](https://github.com/jkevin/PS3EyeDirectShow) | [PSCam4Windows](https://github.com/BumbleTree/PSCam4Windows) |
+|---|---|---|---|
+| Latest release | 2026 | 2019 (beta) | 2026 |
+| Windows Camera app | Yes | No (DirectShow only) | Yes |
+| Sensor mode chosen by | The app | The app | Tray settings; the app's size is scaled to fit |
+| PS3 Eye modes offered | 22, up to 187 fps | 6, up to 60 fps | 13, up to 187 fps |
+| Exposure and gain | Command line | No | Settings window |
+| Background app | None | None | Tray app |
+| Several cameras at once | No | No | Yes, up to 8 |
+
+<sub>From each project's documentation and source code, December 2026 (PSCam4Windows v4.1.0).</sub>
 
 ## Install
 
@@ -77,6 +93,24 @@ Use `ps3eyecam set`. It works even while an app is using the camera.
 OpenCV's `CAP_PROP_EXPOSURE` and similar properties have no effect, because Windows does not pass
 those controls on to virtual cameras.
 
+## FAQ
+
+### How do I use a PS3 camera on Windows 11?
+
+Follow [Install](#install): bind WinUSB once, run one command, then pick `PS3 Eye Camera` in your app.
+
+### Windows only shows "USB Camera-B4.09.24.1". Is that the PS3 Eye?
+
+Yes. Windows has no built-in driver for its video, so the camera appears under that name until you install one.
+
+### I already use PS3EyeDirectShow. Can I switch?
+
+Yes. Both can be installed side by side. Run `.\ps3eyecam.exe status`: if the USB device says `ok`, you can skip Zadig.
+
+### Does it work on Windows 10?
+
+No. It uses the virtual camera API that arrived with Windows 11.
+
 ## Limitations
 
 - One camera, and one app receiving video at a time.
@@ -98,3 +132,5 @@ See [docs/development.md](docs/development.md) (in Japanese) for internals and d
 
 [GPL-2.0-or-later](LICENSE). Register values come from the Linux kernel's gspca `ov534` driver and
 [inspirit/PS3EYEDriver](https://github.com/inspirit/PS3EYEDriver).
+
+Not affiliated with Sony. PlayStation is a trademark of Sony Interactive Entertainment.
