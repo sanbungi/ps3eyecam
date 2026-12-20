@@ -1,6 +1,6 @@
-![PS3 Eye shows up as a normal webcam: Discord, Windows 11 Camera and OpenCV. Written in Rust, no kernel driver.](assets/banner.png)
-
 # ps3eyecam: PS3 Eye camera driver for Windows 11
+
+![PS3 Eye shows up as a normal webcam: Discord, Windows 11 Camera and OpenCV. Written in Rust, no kernel driver.](assets/banner.png)
 
 English | [日本語](README.ja.md)
 
