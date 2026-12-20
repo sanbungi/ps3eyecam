@@ -1,0 +1,17 @@
+[workspace]
+members = ["crates/*"]
+exclude = [".ref"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-2.0-or-later"
+repository = "https://github.com/sanbungi/ps3eyecam"
+
+[workspace.dependencies]
+windows = "0.101"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
