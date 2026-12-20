@@ -1,27 +1,31 @@
+![PS3 Eye shows up as a normal webcam: Discord, Windows 11 Camera and OpenCV. Written in Rust, no kernel driver.](assets/banner.png)
+
 # ps3eyecam
 
-PlayStation Eye (PS3 Eye) を Windows 11 の標準カメラとして使うためのドライバーです。
+English | [日本語](README.ja.md)
 
-- Windows の「カメラ」アプリ、OpenCV など、普通のカメラ用アプリからそのまま使えます
-- 解像度と fps を標準の API で設定できます (最大 640x480@75、320x240@187)
-- カーネルドライバーではないので、テストモードは不要です
+Use the PlayStation Eye (PS3 Eye) as a regular Windows 11 camera. Written in Rust.
 
-## インストール
+- Works in the Windows Camera app, Discord, OpenCV and other ordinary camera apps
+- Choose resolution and frame rate through the standard APIs (up to 640x480@75 and 320x240@187)
+- No kernel driver, so no test mode
 
-Windows 11 (x64) が必要です。
+## Install
 
-1. PS3 Eye をつなぎ、[Zadig](https://zadig.akeo.ie/) で `USB Camera-B4.09.24.1 (Interface 0)` に **WinUSB** を入れます
-   (すでに WinUSB か libusbK が入っていれば不要です)。
-2. [Releases](https://github.com/sanbungi/ps3eyecam/releases/latest) から `ps3eyecam-windows-x64.zip` を落として展開します。
-3. 展開したフォルダーの PowerShell で次を実行し、管理者の確認に「はい」と答えます。
+Requires Windows 11 (x64).
+
+1. Plug in the PS3 Eye and use [Zadig](https://zadig.akeo.ie/) to install **WinUSB** for
+   `USB Camera-B4.09.24.1 (Interface 0)`. Skip this if it already uses WinUSB or libusbK.
+2. Download `ps3eyecam-windows-x64.zip` from [Releases](https://github.com/sanbungi/ps3eyecam/releases/latest) and extract it.
+3. Open PowerShell in the extracted folder, run this, and accept the administrator prompt:
 
 ```powershell
 .\ps3eyecam.exe install
 ```
 
-カメラ一覧に `PS3 Eye Camera` が出れば完了です。消すときは `.\ps3eyecam.exe uninstall` を実行します。
+`PS3 Eye Camera` now appears in your camera list. To remove it, run `.\ps3eyecam.exe uninstall`.
 
-## Python (OpenCV) で使う
+## Use it from Python (OpenCV)
 
 ```bash
 pip install opencv-python
@@ -30,7 +34,7 @@ pip install opencv-python
 ```python
 import cv2
 
-# GPU での色変換を切ると、高い fps が安定します
+# Turning off GPU color conversion keeps high frame rates steady
 cap = cv2.VideoCapture(0, cv2.CAP_MSMF, [
     cv2.CAP_PROP_HW_ACCELERATION, cv2.VIDEO_ACCELERATION_NONE,
 ])
@@ -50,46 +54,47 @@ cap.release()
 cv2.destroyAllWindows()
 ```
 
-カメラが複数あるときは `0` を変えてください。60 fps を超えるときは、`waitKey(1)` の代わりに待ち時間のない `pollKey()` を使います。
-実測の fps も表示する例が [examples/preview.py](examples/preview.py) にあります。
+Change `0` if you have more than one camera. Above 60 fps, use `pollKey()` instead of `waitKey(1)`, which waits too long.
+[examples/preview.py](examples/preview.py) also shows the measured frame rate.
 
-## 対応モード
+## Supported modes
 
-| 解像度 | fps |
+| Resolution | fps |
 |---|---|
-| 640x480 | 10, 15, 20, 25, **30** (既定), 40, 50, 60, 75 |
+| 640x480 | 10, 15, 20, 25, **30** (default), 40, 50, 60, 75 |
 | 320x240 | 10, 15, 30, 40, 50, 60, 75, 94, 100, 125, 140, 150, 187 |
 
-## 露出やゲインの調整
+## Exposure, gain and more
 
-`ps3eyecam set` で変えます。アプリがカメラを使っている最中でも効きます。
+Use `ps3eyecam set`. It works even while an app is using the camera.
 
 ```powershell
-.\ps3eyecam.exe set                        # 現在の値と範囲
+.\ps3eyecam.exe set                        # show current values and ranges
 .\ps3eyecam.exe set exposure -8 gain 20
 .\ps3eyecam.exe set exposure auto gain auto
 ```
 
-OpenCV の `CAP_PROP_EXPOSURE` などでは変えられません ([理由](docs/development.md#露出を-opencv-から変えられない理由))。
+OpenCV's `CAP_PROP_EXPOSURE` and similar properties have no effect, because Windows does not pass
+those controls on to virtual cameras.
 
-## 制限
+## Limitations
 
-- 使えるカメラは 1 台、同時に映像を使えるアプリは 1 つです。
-- PS3 Eye を抜いていても、カメラ一覧には残ります。
-- マイクは対象外です。
+- One camera, and one app receiving video at a time.
+- The camera stays in the list even when the PS3 Eye is unplugged.
+- The microphone is not covered.
 
-## ソースからビルド
+## Build from source
 
-[Rust](https://rustup.rs/) と Visual Studio の C++ ビルドツールが必要です。
+Requires [Rust](https://rustup.rs/) and the Visual Studio C++ build tools.
 
 ```powershell
 cargo build --release
 .\target\release\ps3eyecam.exe install
 ```
 
-仕組みと診断方法は [docs/development.md](docs/development.md) にあります。
+See [docs/development.md](docs/development.md) (in Japanese) for internals and diagnostics.
 
-## ライセンス
+## License
 
-[GPL-2.0-or-later](LICENSE)。レジスター設定値は Linux カーネルの gspca `ov534` ドライバーと
-[inspirit/PS3EYEDriver](https://github.com/inspirit/PS3EYEDriver) に由来します。
+[GPL-2.0-or-later](LICENSE). Register values come from the Linux kernel's gspca `ov534` driver and
+[inspirit/PS3EYEDriver](https://github.com/inspirit/PS3EYEDriver).
